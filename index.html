@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIG3349 | COMMAND CENTER</title>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Kanit:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #00f2ff; --danger: #ff0055; --card-bg: rgba(22, 27, 43, 0.7); }
+        * { box-sizing: border-box; }
+        
+        body { 
+            margin: 0; 
+            /* ใส่รูป Background เดิม */
+            background: linear-gradient(rgba(11, 15, 26, 0.8), rgba(11, 15, 26, 0.8)), 
+                        url('https://img5.pic.in.th/file/secure-sv1/487241043_122232295580027161_4939571037839834002_n.md.jpg');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: white; 
+            font-family: 'Kanit', sans-serif; 
+            display: flex; 
+            height: 100vh; 
+            overflow: hidden; 
+        }
+
+        .sidebar { 
+            width: 260px; 
+            background: rgba(14, 18, 31, 0.85); 
+            backdrop-filter: blur(15px);
+            border-right: 1px solid rgba(255, 255, 255, 0.1); 
+            padding: 30px 20px; 
+            display: flex; 
+            flex-direction: column; 
+        }
+        
+        /* รูป Profile เดิม */
+        .user-img { 
+            width: 100px; height: 100px; border-radius: 50%; 
+            border: 3px solid var(--primary); 
+            box-shadow: 0 0 20px var(--primary); 
+            object-fit: cover; margin: 0 auto 15px auto; 
+        }
+        
+        .web-title { font-family: 'Orbitron'; font-size: 1.4rem; color: var(--primary); text-shadow: 0 0 10px var(--primary); margin-bottom: 30px; text-align: center; }
+        .nav-item { padding: 12px; margin: 5px 0; border-radius: 8px; color: var(--primary); background: rgba(0, 242, 255, 0.1); text-align: center; font-family: 'Orbitron'; font-size: 0.7rem; border: 1px solid rgba(0,242,255,0.3); }
+
+        .main { flex: 1; padding: 40px; overflow-y: auto; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 25px; }
+        
+        .card { 
+            background: var(--card-bg); 
+            backdrop-filter: blur(10px);
+            border-radius: 20px; 
+            padding: 25px; 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        
+        /* Water Bar 0-100% */
+        .v-bar-bg { width: 50px; height: 200px; background: rgba(0,0,0,0.5); border-radius: 25px; position: relative; overflow: hidden; border: 2px solid #1e293b; }
+        .v-bar-fill { width: 100%; position: absolute; bottom: 0; background: linear-gradient(0deg, #0072ff, #00f2ff); transition: height 1s cubic-bezier(0.4, 0, 0.2, 1); }
+        
+        .big-num { font-size: 4.5rem; font-family: 'Orbitron'; color: var(--primary); line-height: 1; text-shadow: 0 0 20px rgba(0,242,255,0.5); }
+        
+        .terminal { background: rgba(0, 0, 0, 0.7); padding: 15px; height: 250px; overflow-y: auto; font-family: 'monospace'; color: #00ff9d; font-size: 0.85rem; border-radius: 12px; border: 1px solid rgba(255,255,255,0.1); }
+        .log-entry { margin-bottom: 5px; padding-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+        .btn-toggle { background: var(--primary); color: black; border: none; padding: 10px 25px; border-radius: 10px; cursor: pointer; font-family: 'Orbitron'; font-weight: bold; transition: 0.3s; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="web-title">BIG3349</div>
+    <img src="https://img2.pic.in.th/481204716_1790383605053150_5299790005385434836_n.md.jpg">
+    <div style="text-align:center; font-family:'Orbitron'; font-size: 0.9rem; margin-bottom:20px;">SYSTEM ENGINEER</div>
+    <div class="nav-item">CORE ACTIVE</div>
+</div>
+
+<div class="main">
+    <div class="grid">
+        <div class="card">
+            <div style="color:#94a3b8; font-size: 0.7rem; letter-spacing: 2px; margin-bottom: 20px; font-family:'Orbitron';">WATER ANALYSIS</div>
+            <div style="display: flex; align-items: center; gap: 40px;">
+                <div class="v-bar-bg">
+                    <div class="v-bar-fill" id="water-bar" style="height: 0%"></div>
+                </div>
+                <div>
+                    <div class="big-num" id="water-num">0</div>
+                    <div style="color:var(--primary); font-size: 0.8rem; font-family: 'Orbitron';">PERCENT (%)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div style="color:#94a3b8; font-size: 0.7rem; margin-bottom: 25px; font-family:'Orbitron';">ENVIRONMENT</div>
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 0.7rem; color: #64748b;">GAS STATUS</div>
+                <div id="gas-val" style="font-size: 1.5rem; font-family: 'Orbitron';">SAFE</div>
+            </div>
+            <div style="margin-bottom: 20px;">
+                <div style="font-size: 0.7rem; color: #64748b;">LIGHT INTENSITY</div>
+                <div id="ldr-val" style="font-size: 1.5rem; font-family: 'Orbitron'; color: var(--primary);">--</div>
+            </div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 25px;">
+                <span style="font-size: 0.8rem;">RELAY</span>
+                <button class="btn-toggle" id="btn-light" onclick="toggleLight()">OFF</button>
+            </div>
+        </div>
+
+        <div class="card" style="grid-column: span 2;">
+            <div style="color:#94a3b8; font-size: 0.7rem; margin-bottom: 15px; font-family:'Orbitron';">SYSTEM LOGS</div>
+            <div class="terminal" id="log-box">-- Ready --</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const firebaseConfig = {
+        apiKey: "AIzaSyDVK0e02FBue3EW0e7JqbCKPe6YE7zREqE",
+        authDomain: "mini-project-2fa5e.firebaseapp.com",
+        databaseURL: "https://mini-project-2fa5e-default-rtdb.asia-southeast1.firebasedatabase.app/",
+        projectId: "mini-project-2fa5e",
+        storageBucket: "mini-project-2fa5e.appspot.com",
+        messagingSenderId: "336990756770",
+        appId: "1:336990756770:web:73753e5604463516879cfb"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    // ดึงค่า % น้ำ และเซนเซอร์
+    db.ref("room").on("value", (snap) => {
+        const data = snap.val();
+        if(data) {
+            let p = Math.round(data.percent || 0);
+            p = Math.max(0, Math.min(100, p));
+            document.getElementById("water-num").innerText = p;
+            document.getElementById("water-bar").style.height = p + "%";
+
+            const gas = data.gas;
+            const gasEl = document.getElementById("gas-val");
+            gasEl.innerText = (gas == 1) ? "⚠️ DANGER" : "SAFE";
+            gasEl.style.color = (gas == 1) ? "#ff0055" : "#00f2ff";
+
+            document.getElementById("ldr-val").innerText = data.light || "0";
+        }
+    });
+
+    // ดึง Log
+    db.ref("system_logs").limitToLast(10).on("value", (snap) => {
+        const logBox = document.getElementById("log-box");
+        logBox.innerHTML = "";
+        snap.forEach((child) => {
+            const log = child.val();
+            const div = document.createElement("div");
+            div.className = "log-entry";
+            div.innerHTML = `<span style="color:#666">[${new Date().toLocaleTimeString()}]</span> ${log.msg || log}`;
+            logBox.prepend(div);
+        });
+    });
+
+    // คุมไฟ
+    let currentStatus = "OFF";
+    db.ref("control/light").on("value", (snap) => {
+        currentStatus = snap.val() || "OFF";
+        const btn = document.getElementById("btn-light");
+        btn.innerText = currentStatus;
+        btn.style.background = (currentStatus === "ON") ? "#00f2ff" : "#333";
+    });
+
+    function toggleLight() {
+        db.ref("control/light").set((currentStatus === "OFF") ? "ON" : "OFF");
+    }
+</script>
+</body>
+</html>
